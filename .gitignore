@@ -15,9 +15,15 @@ dist
 *.log
 *results*
 *runs*
+logs/
 
 # Data
 !**/alpaca-data-conversation.json
+kg_zip/
+data/kg_raw/
+*.zip
+*.CSV
+EOF
 
 # Editor
 .idea

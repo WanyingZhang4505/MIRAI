@@ -24,6 +24,7 @@ data/kg_raw/
 *.zip
 *.CSV
 EOF
+*.csv
 
 # Editor
 .idea

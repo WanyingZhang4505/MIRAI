@@ -56,6 +56,7 @@ def save_to_database(results, output_path, table_name):
             ''', (row['URL'], row['Error'], row['Timestamp'], row['Headers']))
     conn.commit()
     conn.close()
+    tqdm.write(f"[saved] {len(results)} rows -> {table_name} ({output_path})")
 
 def process_urls_from_txt(file_path: str, output_path: str, start_idx: int, end_idx: int):
     urls = json.load(open(file_path))[start_idx:end_idx]
@@ -73,10 +74,10 @@ def process_urls_from_txt(file_path: str, output_path: str, start_idx: int, end_
         if f_result:
             failed += 1
             fail_data.append(f_result)
-        if len(success_data) >= 2000:
+        if len(success_data) >= 100:
             save_to_database(success_data, output_path, 'sites_data')
             success_data.clear()
-        if len(fail_data) >= 2000:
+        if len(fail_data) >= 100:
             save_to_database(fail_data, output_path, 'failed_sites_data')
             fail_data.clear()
 

@@ -3,9 +3,6 @@ import os
 from tqdm import tqdm
 from collections import defaultdict
 
-START_DATE = 202300 # dataset start date in format of yyyymm
-END_DATE = 202311 # dataset end date in format of yyyymm
-
 DATA_DIR = '../data/kg_raw'
 
 COL_NAMES = [ # total 61 columns
@@ -18,7 +15,7 @@ COL_NAMES = [ # total 61 columns
     'EventGeo_Type', 'EventGeo_Fullname', 'EventGeo_CountryCode', 'EventGeo_ADM1Code', 'EventGeo_ADM2Code', 'EventGeo_Lat', 'EventGeo_Long', 'EventGeo_FeatureID', # 8 event geography
     'DATEADDED', 'SOURCEURL' # 2 other event information
 ]
-original_col_names = [
+original_col_names_reference = [
     'GLOBALEVENTID', 'SQLDATE', 'MonthYear', 'Year', 'FractionDate', 
     'Actor1Code', 'Actor1Name', 'Actor1CountryCode', 'Actor1KnownGroupCode', 'Actor1EthnicCode', 'Actor1Religion1Code', 'Actor1Religion2Code', 'Actor1Type1Code', 'Actor1Type2Code', 'Actor1Type3Code', 
     'Actor2Code', 'Actor2Name', 'Actor2CountryCode', 'Actor2KnownGroupCode', 'Actor2EthnicCode', 'Actor2Religion1Code', 'Actor2Religion2Code', 'Actor2Type1Code', 'Actor2Type2Code', 'Actor2Type3Code', 
@@ -29,20 +26,27 @@ original_col_names = [
     'DATEADDED', 'SOURCEURL'
     ]
 
-def merge_csv_files(csv_files):
-    dfs = []
-    for idx, csv_file in tqdm(enumerate(csv_files), total=len(csv_files)):
+EC_COL = COL_NAMES.index('EventGeo_CountryCode')   # 53
+
+def merge_csv_files(csv_files, country='EC'):
+    dfs, n_world = [], 0
+    for csv_file in tqdm(csv_files):
         try:
             df = pd.read_csv(os.path.join(DATA_DIR, csv_file), sep='\t', header=None, dtype=str)
-        except:
+        except Exception as e:
+            print(f'skip {csv_file}: {e}')   # 不要用裸 except 静默跳过
             continue
-        if len(df.columns) != 61:
+        if df.shape[1] != 61:
             continue
-        dfs.append(df)
-    df = pd.concat(dfs)
+        n_world += len(df)                   # 顺便记全球总数
+        df = df[df[EC_COL] == country]       # merge 前筛选
+        if len(df):
+            dfs.append(df)
+    df = pd.concat(dfs, ignore_index=True)
     df.columns = COL_NAMES
-    df.drop_duplicates(subset='GlobalEventID', inplace=True)
-    return df
+    df = df.drop_duplicates(subset='GlobalEventID')
+    return df, n_world
+    
 
 def load_txt_dict(lines):
     dict_a2b, dict_b2a = {}, {}
@@ -63,14 +67,10 @@ if __name__ == "__main__":
 
     # ====== keep =======
     # merge all 15min files to one file and save the raw data
-    csv_files = [f for f in os.listdir(DATA_DIR) if f.startswith(('201602','201603','201604'))]      # run 1 month for testing, change back to os.listdir(DATA_DIR) 
-    df = merge_csv_files(csv_files)
-    df.to_csv(os.path.join(output_directory, 'kg_raw.csv'), index=False, sep='\t')
-    print(f'kg_raw.csv saved, length: {len(df)}')
-    print(f"World-wide news count: {len(df)}")
-
-    df = df[df['EventGeo_CountryCode']=='EC']
-    print(f"Ecuador news count: {len(df)}")
+    df_ec, n_world = merge_csv_files(os.listdir(DATA_DIR))
+    print(f"World-wide news count: {n_world}")
+    print(f"Ecuador news count: {len(df_ec)}")
+    df_ec.to_csv(os.path.join(output_directory, 'kg_raw_ec.csv'), index=False, sep='\t')
 
     # # ====== remove ======
     # # check event date and the news date should be the same, and save the same date data

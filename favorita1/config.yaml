@@ -1,0 +1,52 @@
+raw_dir: raw
+processed_dir: processed
+competition: store-sales-time-series-forecasting
+required_files:
+  - train.csv
+  - stores.csv
+  - oil.csv
+  - holidays_events.csv
+  - transactions.csv
+
+window_start: "2015-02-18"
+window_end: "2017-08-15"
+timezone: America/Guayaquil
+time_origin: "2015-02-18T00:00:00"
+
+collapse_single_child: true
+
+expected:
+  n_stores: 54
+  n_states: 16
+  n_cities: 22
+  n_families: 33
+  n_leaves: 726
+  T: 910
+
+closed_month_days:
+  - "12-25"
+  - "01-01"
+fill_missing_sales_zero:
+  - "12-25"
+
+split:
+  train_end: "2016-12-31"
+  val_end: "2017-04-30"
+  test_end: "2017-08-15"
+
+holidays:
+  national_as_input: true
+  regional_as_input: false
+  local_as_input: false
+  earthquake_prefix: "Terremoto Manabi"
+
+root_name: EC
+root_country: Ecuador
+aggregate_family: ALL
+
+columns:
+  train: [id, date, store_nbr, family, sales, onpromotion]
+  stores: [store_nbr, city, state, type, cluster]
+  oil: [date, dcoilwtico]
+  holidays_events: [date, type, locale, locale_name, description, transferred]
+  transactions: [date, store_nbr, transactions]

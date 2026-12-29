@@ -1,7 +1,6 @@
 from gc import freeze
 import os
 import pandas as pd
-import gdelt
 import json
 import sqlite3
 
@@ -42,8 +41,16 @@ def read_one_sql(i):
 
     return dfs
 
-dfs = read_one_sql(2)
-# df_suc = dfs['sites_data'].head(10)
+# dfs = read_one_sql(2)
 
-# print(df_suc.columns)
-# print(df_suc['Text'].tolist()[:2])
+def read_parquet_parsed(yyyymm:str):
+    path = f'/scratch/alicezh/mirai/MIRAI/data/gkg_parsed/{yyyymm}.parquet'
+    return pd.read_parquet(path)
+
+def read_parquet_selected():
+    path = f'/scratch/alicezh/mirai/MIRAI/data/gkg_selected/gkg_selected.parquet'
+    return pd.read_parquet(path)
+
+df = read_parquet_selected()
+# print(df.iloc[0].to_string())
+print(df.shape)

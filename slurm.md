@@ -32,6 +32,7 @@ scontrol show job <JOBID>
 ```bash
 sacct -j <JOBID> --format=JobID,State,ExitCode,Elapsed,MaxRSS,NodeList
 sacct -u $USER --starttime=today
+sacct -u $USER -S 2026-12-20 -E 2026-12-21
 ```
 
 `State`：`COMPLETED` 成功，`FAILED` 失败，`TIMEOUT` 到时，`CANCELLED` 被取消，`OUT_OF_MEMORY` 内存不够。

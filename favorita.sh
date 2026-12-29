@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --account=rrg-cglee
+#SBATCH --account=rrf-cglee
 #SBATCH --job-name=favorita_date_clean
 #SBATCH --time=00:30:00
 #SBATCH --nodes=1
